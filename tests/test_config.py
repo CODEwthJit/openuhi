@@ -1,6 +1,6 @@
 import pytest
 
-from openuhi.config import CityConfig, list_cities, load_city
+from openuhi.config import CityConfig, ReferenceConfig, list_cities, load_city
 
 
 def test_bundled_cities():
@@ -26,6 +26,17 @@ def test_invalid_bbox():
     with pytest.raises(ValueError):
         CityConfig.from_dict({"name": "x", "slug": "x", "country": "x", "bbox": [1, 1, 0, 0],
                               "crs": "EPSG:4326", "period": {"start": "2025-01-01", "end": "2025-01-02"}})
+
+
+@pytest.mark.parametrize("percentile", [-1, 400])
+def test_invalid_reference_percentile(percentile):
+    with pytest.raises(ValueError, match=rf"reference\.percentile.*{percentile}"):
+        ReferenceConfig(percentile=percentile)
+
+
+@pytest.mark.parametrize("percentile", [0, 100])
+def test_reference_percentile_bounds(percentile):
+    assert ReferenceConfig(percentile=percentile).percentile == percentile
 
 
 def test_unknown_city():
